@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  <div class="sidebar">
+    <h2>VIDA PLUS</h2>
+    <p>Administração</p>
+    <ul>
+      <li><a href="{{ url_for('painel_admin') }}">🏠 Dashboard</a></li>
+      <li><a href="{{ url_for('funcionarios') }}">👨‍⚕️ Funcionários</a></li>
+      <li><a href="{{ url_for('agendamentos') }}">📅 Agendamentos</a></li>
+      <li><a href="{{ url_for('pacientes') }}">👥 Pacientes</a></li>
+      {% if role == 'admin' %}
+      <li><a href="{{ url_for('cadastrar_funcionario') }}">➕ Novo Colaborador</a></li>
+      {% endif %}
+      <li><a href="{{ url_for('logout') }}">↩️ Sair</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Bem-vindo, {{ nome }}</h1>
+      {% if role == 'admin' %}
+      <!-- <button class="add-btn" onclick="window.location.href='{{ url_for('cadastrar_funcionario') }}'">+ Novo Colaborador</button>// -->
+      {% endif %}
+    </header>
+
+    <section class="cards">
+      <div class="card">
+        <h3>Total de Funcionários</h3>
+        <p class="numero">{{ colaboradores|length }}</p>
+      </div>
+      <div class="card">
+        <h3>Pacientes Cadastrados</h3>
+        <p class="numero">{{ pacientes|length }}</p>
+      </div>
+      <div class="card">
+        <h3>Agendamentos Hoje</h3>
+        <p class="numero">{{ agendamentos_hoje }}</p>
+      </div>
+      <div class="card">
+        <h3>Total de Agendamentos</h3>
+        <p class="numero">{{ agendamentos_semana }}</p>
+      </div>
+    </section>
+
+    <section class="tabela">
+      <h2>Agendamentos Recentes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Médico</th>
+            <th>Especialidade</th>
+            <th>Data</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for agendamento in agendamentos[:5] %}  <!-- Mostra apenas os 5 mais recentes -->
+          <tr>
+            <td>{{ agendamento.paciente }}</td>
+            <td>{{ agendamento.medico }}</td>
+            <td>{{ agendamento.especialidade }}</td>
+            <td>{{ agendamento.data }}</td>
+            <td class="status {{ agendamento.status }}">
+              {% if agendamento.status == 'confirmado' %}
+                Confirmado
+              {% elif agendamento.status == 'aguardando' %}
+                Aguardando
+              {% elif agendamento.status == 'cancelado' %}
+                Cancelado
+              {% else %}
+                {{ agendamento.status }}
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          
+          {% if not agendamentos %}
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 20px;">
+              Nenhum agendamento cadastrado.
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

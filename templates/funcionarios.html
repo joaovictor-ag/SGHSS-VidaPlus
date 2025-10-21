@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funcionários - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  <div class="sidebar">
+    <h2>VIDA PLUS</h2>
+    <p>Administração</p>
+    <ul>
+      <li><a href="/admin">🏠 Dashboard</a></li>
+      <li><a href="/funcionarios" class="active">👨‍⚕️ Funcionários</a></li>
+      <li><a href="/agendamentos">📅 Agendamentos</a></li>
+      <li><a href="/pacientes">👥 Pacientes</a></li>
+      {% if role == 'admin' %}
+      <li><a href="/cadastrar_funcionario">➕ Novo Colaborador</a></li>
+      {% endif %}
+      <li><a href="/logout" class="logout-btn">↩️ Sair</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Gerenciar Funcionários</h1>
+      <div class="user-info">
+        <span>Bem-vindo, {{ nome }}</span>
+        {% if role == 'admin' %}
+        <a href="/cadastrar_funcionario" class="add-btn">+ Novo Colaborador</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Seu conteúdo específico da página de funcionários aqui -->
+    <div class="cards">
+      <div class="card">
+        <h3>Total de Funcionários</h3>
+        <p class="numero">{{ total_funcionarios }}</p>
+      </div>
+      <div class="card">
+        <h3>Administradores</h3>
+        <p class="numero">{{ total_admins }}</p>
+      </div>
+      <div class="card">
+        <h3>Colaboradores</h3>
+        <p class="numero">{{ total_colaboradores }}</p>
+      </div>
+    </div>
+
+    <div class="tabela">
+      <h2>Lista de Funcionários</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Cargo</th>
+            <th>Tipo</th>
+            <th>Status</th>
+            {% if role == 'admin' %}
+            <th>Ações</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for colab in colaboradores %}
+          <tr>
+            <td><strong>{{ colab.nome }}</strong></td>
+            <td>{{ colab.email }}</td>
+            <td>{{ colab.cargo or 'Não definido' }}</td>
+            <td>
+              {% if colab.role == 'admin' %}
+                <span class="status confirmado">Administrador</span>
+              {% else %}
+                <span class="status realizado">Colaborador</span>
+              {% endif %}
+            </td>
+            <td class="status realizado">● Ativo</td>
+            {% if role == 'admin' %}
+            <td class="actions">
+              <button class="btn-editar" data-id="{{ colab.email }}">Editar</button>
+              <button class="btn-excluir" data-id="{{ colab.email }}">Excluir</button>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Seus scripts JavaScript aqui
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.btn-excluir').forEach(button => {
+        button.addEventListener('click', function() {
+          const email = this.getAttribute('data-id');
+          if (confirm('Tem certeza que deseja excluir este funcionário?')) {
+            // Sua lógica de exclusão aqui
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

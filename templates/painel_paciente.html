@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Paciente - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      background: #f0f4ff;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 { color: #2563eb; }
+    .botoes {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 15px 25px;
+      font-size: 16px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .verde { background-color: #28a745; }
+    .azul { background-color: #007bff; }
+    button:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <h1>Bem-vindo, {{ nome }}!</h1>
+  <p>Escolha uma das opções abaixo:</p>
+
+  <div class="botoes">
+    <button class="verde" onclick="window.location.href='/consulta'">Agendar Consulta</button>
+    <button class="verde" onclick="window.location.href='/exames'">Agendar Exame</button>
+    <button class="verde" onclick="window.location.href='/retorno'">Solicitar Retorno</button>
+    <button class="azul" onclick="window.location.href='/dados'">Consultar Meus Dados</button>
+  </div>
+</body>
+</html>

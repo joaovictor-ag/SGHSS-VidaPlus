@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Vida Plus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .role-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .role-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .paciente {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .colaborador {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .administrador {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .role-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .login-section {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .login-section.active {
+            display: block;
+        }
+        
+        .cadastro-section {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .cadastro-section.active {
+            display: block;
+        }
+        
+        .toggle-link {
+            color: #007bff;
+            cursor: pointer;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .toggle-link:hover {
+            text-decoration: underline;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .mensagem {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hospital Vida Plus</h1>
+        <p>Escolha como deseja entrar:</p>
+        
+        <div class="role-buttons">
+            <button class="role-btn paciente" onclick="mostrarForm('paciente')">Sou Paciente</button>
+            <button class="role-btn colaborador" onclick="mostrarForm('colaborador')">Sou Colaborador</button>
+            <button class="role-btn administrador" onclick="mostrarForm('admin')">Sou Administrador</button>
+        </div>
+
+        <!-- Seção de Login (para todos os tipos) -->
+        <div id="loginSection" class="login-section">
+            <h2 id="loginTitulo">Login</h2>
+            <form onsubmit="login(event)">
+                <input type="email" id="loginEmail" placeholder="Seu e-mail" required>
+                <input type="password" id="loginSenha" placeholder="Sua senha" required>
+                <input type="hidden" id="role" name="role">
+                <button type="submit">Entrar</button>
+            </form>
+            
+            <!-- Link para cadastro (apenas para pacientes) -->
+            <div id="linkCadastro" class="toggle-link" style="display: none;">
+                Não tem conta? <a onclick="mostrarCadastro()">Cadastre-se aqui</a>
+            </div>
+            
+            <div id="mensagemLogin" class="mensagem"></div>
+        </div>
+
+        <!-- Seção de Cadastro (apenas para pacientes) -->
+        <div id="cadastroSection" class="cadastro-section">
+            <h2>Cadastro de Paciente</h2>
+            <form onsubmit="cadastrar(event)">
+                <input type="text" id="cadastroNome" placeholder="Seu nome completo" required>
+                <input type="email" id="cadastroEmail" placeholder="Seu e-mail" required>
+                <input type="password" id="cadastroSenha" placeholder="Sua senha" required>
+                <button type="submit">Cadastrar</button>
+            </form>
+            
+            <!-- Link para voltar ao login -->
+            <div class="toggle-link">
+                Já tem conta? <a onclick="mostrarLogin()">Faça login aqui</a>
+            </div>
+            
+            <div id="mensagemCadastro" class="mensagem"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = '';
+        
+        function mostrarForm(tipo) {
+            currentRole = tipo;
+            const loginSection = document.getElementById('loginSection');
+            const cadastroSection = document.getElementById('cadastroSection');
+            const linkCadastro = document.getElementById('linkCadastro');
+            const roleField = document.getElementById('role');
+            
+            // Define o role
+            roleField.value = tipo;
+            
+            // Mostra a seção de login
+            loginSection.classList.add('active');
+            cadastroSection.classList.remove('active');
+            
+            // Mostra link de cadastro apenas para pacientes
+            if (tipo === 'paciente') {
+                linkCadastro.style.display = 'block';
+            } else {
+                linkCadastro.style.display = 'none';
+            }
+            
+            // Atualiza o título do login
+            const titulo = document.getElementById('loginTitulo');
+            if (tipo === 'admin') {
+                titulo.textContent = 'Login - Administrador';
+            } else if (tipo === 'colaborador') {
+                titulo.textContent = 'Login - Colaborador';
+            } else {
+                titulo.textContent = 'Login - Paciente';
+            }
+        }
+
+        function mostrarCadastro() {
+            document.getElementById('loginSection').classList.remove('active');
+            document.getElementById('cadastroSection').classList.add('active');
+        }
+
+        function mostrarLogin() {
+            document.getElementById('cadastroSection').classList.remove('active');
+            document.getElementById('loginSection').classList.add('active');
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+            const role = document.getElementById('role').value;
+
+            console.log('🔐 Tentando login como:', role, 'Email:', email);
+
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha, role })
+                });
+
+                const data = await res.json();
+                console.log('📨 Resposta:', data);
+                
+                const mensagem = document.getElementById('mensagemLogin');
+                mensagem.innerText = data.mensagem;
+                mensagem.style.color = data.success ? "green" : "red";
+
+                if (data.success && data.redirect) {
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 800);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                document.getElementById('mensagemLogin').innerText = "Erro de conexão!";
+                document.getElementById('mensagemLogin').style.color = "red";
+            }
+        }
+
+        async function cadastrar(event) {
+            event.preventDefault();
+            
+            const nome = document.getElementById('cadastroNome').value;
+            const email = document.getElementById('cadastroEmail').value;
+            const senha = document.getElementById('cadastroSenha').value;
+
+            try {
+                const res = await fetch('/cadastro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        nome, 
+                        email, 
+                        senha, 
+                        role: 'paciente'  // Sempre paciente para cadastro público
+                    })
+                });
+
+                const data = await res.json();
+                
+                const mensagem = document.getElementById('mensagemCadastro');
+                mensagem.innerText = data.mensagem;
+                mensagem.style.color = data.success ? "green" : "red";
+
+                if (data.success) {
+                    alert("Cadastro realizado com sucesso! Faça login para continuar.");
+                    setTimeout(() => {
+                        mostrarLogin();
+                        // Limpa o formulário
+                        document.getElementById('cadastroNome').value = '';
+                        document.getElementById('cadastroEmail').value = '';
+                        document.getElementById('cadastroSenha').value = '';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                document.getElementById('mensagemCadastro').innerText = "Erro de conexão!";
+                document.getElementById('mensagemCadastro').style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>

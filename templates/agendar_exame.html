@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Agendar Exame - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Vida Plus</h2>
+    <p>Paciente: {{ nome }}</p>
+    <ul>
+      <li><a href="/paciente">🏠 Início</a></li>
+      <li><a href="/consulta">🩺 Agendar Consulta</a></li>
+      <li><a href="/exames" class="active">🔬 Agendar Exame</a></li>
+      <li><a href="/retorno">↩️ Solicitar Retorno</a></li>
+      <li><a href="/dados">📋 Meus Dados</a></li>
+    </ul>
+    <a href="/logout" class="logout-btn">Sair</a>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Agendar Exame</h1>
+      <div class="user-info">
+        <span>Bem-vindo(a), {{ nome }}</span>
+      </div>
+    </header>
+
+    <div class="tabela" style="padding: 30px;">
+      <h2>Selecione os detalhes do exame</h2>
+
+      <form method="POST" style="max-width: 500px; margin: 0 auto; text-align: left;">
+        <label>Tipo de Exame (Especialidade):</label><br>
+        <select name="exame" id="especialidade" required style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #ccc;">
+          <option value="">-- Selecione o exame --</option>
+          {% for e in especialidades %}
+            <option value="{{ e }}">{{ e }}</option>
+          {% endfor %}
+        </select><br>
+
+        <label>Médico Responsável:</label><br>
+        <select name="medico" id="medico" required style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #ccc;">
+          <option value="">-- Selecione o médico --</option>
+          {% for m in medicos %}
+            <option value="{{ m.nome }}" data-especialidade="{{ m.cargo|title }}">{{ m.nome }} — {{ m.cargo|title }}</option>
+          {% endfor %}
+        </select><br>
+
+        <label>Data:</label><br>
+        <input type="date" name="data" required style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #ccc;"><br>
+
+        <label>Hora:</label><br>
+        <input type="time" name="hora" required style="width:100%; padding:10px; margin-bottom:20px; border-radius:6px; border:1px solid #ccc;"><br>
+
+        <button type="submit" class="add-btn" style="display:block; width:100%;">Solicitar Exame</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Filtra médicos por especialidade
+    const especialidadeSelect = document.getElementById("especialidade");
+    const medicoSelect = document.getElementById("medico");
+
+    especialidadeSelect.addEventListener("change", () => {
+      const especialidadeSelecionada = especialidadeSelect.value;
+      for (const option of medicoSelect.options) {
+        if (!option.dataset.especialidade) continue;
+        option.style.display = option.dataset.especialidade === especialidadeSelecionada ? "block" : "none";
+      }
+      medicoSelect.value = "";
+    });
+  </script>
+</body>
+</html>

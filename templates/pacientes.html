@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pacientes - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  <div class="sidebar">
+    <h2>VIDA PLUS</h2>
+    <p>Administração</p>
+    <ul>
+      <li><a href="/admin">🏠 Dashboard</a></li>
+      <li><a href="/funcionarios">👨‍⚕️ Funcionários</a></li>
+      <li><a href="/agendamentos">📅 Agendamentos</a></li>
+      <li><a href="/pacientes" class="active">👥 Pacientes</a></li>
+      <li><a href="/logout" class="logout-btn">↩️ Sair</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Gerenciar Pacientes</h1>
+      <div class="user-info">
+        <span>Bem-vindo, {{ nome }}</span>
+      </div>
+    </header>
+
+    <!-- Estatísticas -->
+    <div class="cards">
+      <div class="card">
+        <h3>Total de Pacientes</h3>
+        <p class="numero">{{ total_pacientes }}</p>
+      </div>
+      <div class="card">
+        <h3>Pacientes Ativos</h3>
+        <p class="numero">{{ pacientes_ativos }}</p>
+      </div>
+      <div class="card">
+        <h3>Novos Este Mês</h3>
+        <p class="numero">0</p>
+      </div>
+      <div class="card">
+        <h3>Taxa de Retorno</h3>
+        <p class="numero">85%</p>
+      </div>
+    </div>
+
+    <!-- Tabela de Pacientes -->
+    <div class="tabela">
+      <h2>Lista de Pacientes Cadastrados</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Data de Cadastro</th>
+            <th>Status</th>
+            <th>Última Consulta</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for paciente in pacientes %}
+          <tr>
+            <td><strong>{{ paciente.nome }}</strong></td>
+            <td>{{ paciente.email }}</td>
+            <td>{{ paciente.data_cadastro or "Não informada" }}</td>
+            <td>
+              <span class="status realizado">Ativo</span>
+            </td>
+            <td>{{ paciente.ultima_consulta or "Nenhuma" }}</td>
+            <td class="actions">
+              <button class="btn-editar" onclick="editarPaciente('{{ paciente.email }}')">Editar</button>
+              <button class="btn-excluir" onclick="excluirPaciente('{{ paciente.email }}')">Excluir</button>
+              <button class="btn" onclick="verProntuario('{{ paciente.email }}')" style="background: #6c757d; font-size: 12px; padding: 6px 12px;">Prontuário</button>
+            </td>
+          </tr>
+          {% endfor %}
+          
+          {% if not pacientes %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px;">
+              <h3>Nenhum paciente cadastrado</h3>
+              <p>Os pacientes aparecerão aqui quando se cadastrarem no sistema.</p>
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Filtros e Busca -->
+    <div style="background: white; padding: 20px; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+      <h3>Filtrar Pacientes</h3>
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <input type="text" id="buscaPaciente" placeholder="Buscar por nome ou email..." style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; flex: 1;">
+        <select id="filtroStatus" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+          <option value="">Todos os status</option>
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+        </select>
+        <button class="btn" onclick="filtrarPacientes()">Filtrar</button>
+        <button class="btn" onclick="limparFiltros()" style="background: #6c757d;">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function editarPaciente(email) {
+      alert('Funcionalidade de edição em desenvolvimento para: ' + email);
+      // window.location.href = '/editar_paciente/' + email;
+    }
+
+    function excluirPaciente(email) {
+      if (confirm('Tem certeza que deseja excluir o paciente ' + email + '?\n\nEsta ação não pode ser desfeita.')) {
+        fetch('/excluir_paciente', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({email: email})
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('✅ ' + data.mensagem);
+            location.reload();
+          } else {
+            alert('❌ ' + data.mensagem);
+          }
+        })
+        .catch(error => {
+          alert('❌ Erro ao excluir paciente: ' + error);
+        });
+      }
+    }
+
+    function verProntuario(email) {
+      alert('Abrindo prontuário do paciente: ' + email + '\n\nFuncionalidade em desenvolvimento.');
+      // window.location.href = '/prontuario/' + email;
+    }
+
+    function filtrarPacientes() {
+      const busca = document.getElementById('buscaPaciente').value.toLowerCase();
+      const filtroStatus = document.getElementById('filtroStatus').value;
+      
+      const linhas = document.querySelectorAll('tbody tr');
+      
+      linhas.forEach(linha => {
+        if (linha.cells.length < 6) return; // Pula a linha de "nenhum paciente"
+        
+        const nome = linha.cells[0].textContent.toLowerCase();
+        const email = linha.cells[1].textContent.toLowerCase();
+        const status = linha.cells[3].textContent.toLowerCase();
+        
+        const matchBusca = nome.includes(busca) || email.includes(busca);
+        const matchStatus = !filtroStatus || status.includes(filtroStatus);
+        
+        linha.style.display = (matchBusca && matchStatus) ? '' : 'none';
+      });
+    }
+
+    function limparFiltros() {
+      document.getElementById('buscaPaciente').value = '';
+      document.getElementById('filtroStatus').value = '';
+      
+      const linhas = document.querySelectorAll('tbody tr');
+      linhas.forEach(linha => {
+        linha.style.display = '';
+      });
+    }
+
+    // Busca em tempo real
+    document.getElementById('buscaPaciente').addEventListener('input', filtrarPacientes);
+    document.getElementById('filtroStatus').addEventListener('change', filtrarPacientes);
+  </script>
+</body>
+</html>

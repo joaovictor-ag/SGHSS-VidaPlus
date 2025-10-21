@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Meus Dados - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>Vida Plus</h2>
+    <p>Paciente: {{ nome }}</p>
+    <ul>
+      <li><a href="/paciente">🏠 Início</a></li>
+      <li><a href="/consulta">🩺 Agendar Consulta</a></li>
+      <li><a href="/exames">🔬 Agendar Exame</a></li>
+      <li><a href="/retorno">↩️ Solicitar Retorno</a></li>
+      <li><a href="/dados" class="active">📋 Meus Dados</a></li>
+    </ul>
+    <a href="/logout" class="logout-btn">Sair</a>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Meus Agendamentos</h1>
+      <div class="user-info">
+        <span>Bem-vindo(a), {{ nome }}</span>
+      </div>
+    </header>
+
+    <div class="tabela">
+      <h2>Consultas e Exames Registrados</h2>
+      {% if agendamentos %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Médico</th>
+            <th>Especialidade</th>
+            <th>Data</th>
+            <th>Hora</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agendamentos %}
+          <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.medico or '-' }}</td>
+            <td>{{ a.especialidade or '-' }}</td>
+            <td>{{ a.data or '-' }}</td>
+            <td>{{ a.hora or '-' }}</td>
+            <td>
+              <span class="status {{ a.status|lower }}">{{ a.status|capitalize }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="padding: 20px;">Nenhum agendamento encontrado.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</body>
+</html>

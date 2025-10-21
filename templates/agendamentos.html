@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamentos - Hospital Vida Plus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+  <style>
+    .btn-editar {
+      background-color: #ffc107;
+      color: #000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 5px;
+      font-size: 12px;
+    }
+    
+    .btn-editar:hover {
+      background-color: #e0a800;
+    }
+    
+    .btn-excluir {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .btn-excluir:hover {
+      background-color: #c82333;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    /* Estilos para os status */
+    .status.realizado {
+        background-color: #28a745;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+
+    .status.confirmado {
+        background-color: #17a2b8;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+
+    .status.aguardando {
+        background-color: #ffc107;
+        color: black;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+
+    .status.cancelado {
+        background-color: #dc3545;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>VIDA PLUS</h2>
+    <p>Administração</p>
+    <ul>
+      <li><a href="/admin">🏠 Dashboard</a></li>
+      <li><a href="/funcionarios">👨‍⚕️ Funcionários</a></li>
+      <li><a href="/agendamentos" class="active">📅 Agendamentos</a></li>
+      <li><a href="/pacientes">👥 Pacientes</a></li>
+      <li><a href="/logout">↩️ Sair</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <header>
+      <h1>Gerenciar Agendamentos</h1>
+      <button class="add-btn" onclick="novoAgendamento()">+ Novo Agendamento</button>
+    </header>
+
+    <section class="tabela">
+      <h2>Todos os Agendamentos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Médico</th>
+            <th>Especialidade</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for agendamento in agendamentos %}
+          <tr>
+            <td>{{ agendamento.paciente }}</td>
+            <td>{{ agendamento.medico }}</td>
+            <td>{{ agendamento.especialidade }}</td>
+            <td>{{ agendamento.data }}</td>
+            <td class="status {{ agendamento.status }}">
+              {% if agendamento.status == 'confirmado' %}
+                Confirmado
+              {% elif agendamento.status == 'aguardando' %}
+                Aguardando
+              {% elif agendamento.status == 'cancelado' %}
+                Cancelado
+              {% elif agendamento.status == 'realizado' %}
+                Realizado
+              {% else %}
+                {{ agendamento.status }}
+              {% endif %}
+            </td>
+            <td class="actions">
+              <button class="btn-editar" data-id="{{ agendamento.id }}">Editar</button>
+              <button class="btn-excluir" data-id="{{ agendamento.id }}">Excluir</button>
+            </td>
+          </tr>
+          {% endfor %}
+          
+          {% if not agendamentos %}
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px;">
+              Nenhum agendamento cadastrado.
+              <br>
+              <button class="add-btn" onclick="novoAgendamento()" style="margin-top: 15px;">
+                + Criar Primeiro Agendamento
+              </button>
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function novoAgendamento() {
+      window.location.href = "/novo_agendamento";
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.btn-editar').forEach(button => {
+        button.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          editarAgendamento(id);
+        });
+      });
+      
+      document.querySelectorAll('.btn-excluir').forEach(button => {
+        button.addEventListener('click', function() {
+          const id = this.getAttribute('data-id');
+          excluirAgendamento(id);
+        });
+      });
+    });
+
+    function editarAgendamento(id) {
+      if (id) {
+        alert('Funcionalidade de edição em desenvolvimento para agendamento ID: ' + id);
+      } else {
+        alert('Erro: ID do agendamento não encontrado');
+      }
+    }
+
+    function excluirAgendamento(id) {
+      if (!id) {
+        alert('Erro: ID do agendamento não encontrado');
+        return;
+      }
+      
+      if (confirm('Tem certeza que deseja excluir este agendamento?')) {
+        fetch('/excluir_agendamento', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({id: parseInt(id)})
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            alert('✅ ' + data.mensagem);
+            location.reload();
+          } else {
+            alert('❌ ' + data.mensagem);
+          }
+        })
+        .catch(error => {
+          alert('❌ Erro ao excluir agendamento: ' + error);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

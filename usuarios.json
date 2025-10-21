@@ -1,0 +1,113 @@
+[
+    {
+        "nome": "Administrador",
+        "email": "admin@hospital.com",
+        "senha": "1234",
+        "role": "admin"
+    },
+    {
+        "nome": "Lucia Ferreira",
+        "email": "LuciaF@gmail.com",
+        "senha": "5050",
+        "role": "paciente"
+    },
+    {
+        "nome": "Pedro Lima",
+        "email": "PedroL@gmail.com",
+        "senha": "4040",
+        "role": "paciente"
+    },
+    {
+        "nome": "Maria Silva",
+        "email": "MariS@gmail.com",
+        "senha": "1470",
+        "role": "paciente"
+    },
+    {
+        "nome": "Dr. João Santos ",
+        "email": "JoaoS@gmail.com",
+        "senha": "7070",
+        "cargo": "CARDIOLOGIA",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Dra. Ana Costa",
+        "email": "anaC@gmail.com",
+        "senha": "2210",
+        "cargo": "ORTOPEDIA",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Dr. Roberto Silva",
+        "email": "RobertoS@gmail.com",
+        "senha": "2010",
+        "cargo": "NEUROLOGIA",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Carlos Maia",
+        "email": "DrCarlos@gmail.com",
+        "senha": "321",
+        "cargo": "Clinico Geral",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Antônio Luiz ",
+        "email": "Antonio@gmail.com",
+        "senha": "2020",
+        "cargo": "OFTALMOLOGISTA",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Lucas Almeida ",
+        "email": "Lucas@gmail.com",
+        "senha": "1234",
+        "cargo": "Clinico Geral ",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Marcio Gomes",
+        "email": "MarcioG@gmail.com",
+        "senha": "1234",
+        "cargo": "Dermatologista",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Dr. Tadeu Bernardes ",
+        "email": "MedicoTadeu@gmail.com",
+        "senha": "1234",
+        "cargo": "Clinico Geral",
+        "role": "colaborador"
+    },
+    {
+        "nome": "Maria Santos",
+        "email": "maria@email.com",
+        "senha": "123456",
+        "role": "paciente"
+    },
+    {
+        "nome": "João Silva",
+        "email": "joao@email.com",
+        "senha": "123456",
+        "role": "paciente"
+    },
+    {
+        "nome": "João Victor",
+        "email": "joaoV@email.com",
+        "senha": "4446098",
+        "role": "paciente"
+    },
+    {
+        "nome": "Admin Sistema",
+        "email": "admin@clinica.com",
+        "senha": "admin123",
+        "role": "admin"
+    },
+    {
+        "nome": "Dr. Carlos Andrade",
+        "email": "carlos.andrade@clinica.com",
+        "senha": "medico123",
+        "cargo": "Cardiologista",
+        "role": "colaborador"
+    }
+]
